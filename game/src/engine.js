@@ -5,6 +5,14 @@
 import { CARD_BY_ID, buildDeck } from "./cards.js";
 
 export const HERO_HP = 26;
+// The Keeper ladder: three bosses to outshine in a row. Each starts
+// brighter and better warded; beating one lets you draft a card into
+// your deck before facing the next.
+export const KEEPERS = [
+  { name: "Moth Keeper", hp: 22, shield: 0, blurb: "First light — learns your habits" },
+  { name: "Tide Keeper", hp: 26, shield: 3, blurb: "Second light — guards the harbour" },
+  { name: "Void Keeper", hp: 30, shield: 5, blurb: "Last light — hoards every spark" },
+];
 export const BOARD_MAX = 5;
 export const HAND_MAX = 7;
 export const SPARKS_MAX = 7;
@@ -29,13 +37,19 @@ function makeSide(rng) {
   };
 }
 
-export function newDuel(seed = (Math.random() * 1e9) | 0) {
+export function newDuel(seed = (Math.random() * 1e9) | 0, opts = {}) {
   const rng = mulberry32(seed);
+  const keeperIndex = Math.min(Math.max(opts.keeper || 0, 0), KEEPERS.length - 1);
+  const keeper = KEEPERS[keeperIndex];
   const state = {
     seed, rng,
     round: 1,
     turn: "player",
     phase: "title", // title | play | enemy | over
+    keeperIndex,
+    keeper,
+    // Duel report card, shown on the win/loss screen.
+    stats: { resonance: 0, harmony: 0, damage: 0, strikes: 0, cardsPlayed: 0 },
     player: makeSide(rng),
     enemy: makeSide(rng),
     playedThisTurn: [],
@@ -45,9 +59,32 @@ export function newDuel(seed = (Math.random() * 1e9) | 0) {
     winner: null,
     log: [],
   };
+  state.enemy.hp = keeper.hp;
+  state.enemy.maxHp = keeper.hp;
+  state.enemy.shield = keeper.shield;
+  // Drafted reward cards from earlier ladder wins join your deck.
+  for (const id of opts.drafted || []) {
+    if (CARD_BY_ID[id]) {
+      const at = Math.floor(rng() * (state.player.deck.length + 1));
+      state.player.deck.splice(at, 0, id);
+    }
+  }
   drawCards(state, "player", 4);
   drawCards(state, "enemy", 4);
   return state;
+}
+
+// After a ladder win: draft 1 of 3 strong cards into your deck for
+// the next Keeper. Distinct, seeded, and biased to the big spirits
+// and spells that swing a duel.
+export function draftChoices(seed = (Math.random() * 1e9) | 0) {
+  const rng = mulberry32(seed);
+  const pool = Object.values(CARD_BY_ID).filter((c) => c.cost >= 4 || (c.atk || 0) >= 5);
+  const picks = [];
+  while (picks.length < 3 && pool.length) {
+    picks.push(pool.splice(Math.floor(rng() * pool.length), 1)[0].id);
+  }
+  return picks;
 }
 
 export function other(who) {
@@ -107,6 +144,7 @@ export function playCard(state, who, handIndex) {
   const foe = state[other(who)];
   const card = check.card;
   side.hand.splice(handIndex, 1);
+  if (who === "player") state.stats.cardsPlayed += 1;
   side.sparks -= card.cost;
   const events = [`${card.name} played.`];
   state.playedThisTurn.push(card.element);
@@ -122,7 +160,7 @@ export function playCard(state, who, handIndex) {
     if (card.keys.includes("mend")) { healHero(state, who, 3); events.push("Healed 3."); }
     if (card.keys.includes("draw")) { drawCards(state, who, 1); events.push("Drew a card."); }
   } else {
-    if (card.dmg) { damageHero(state, other(who), card.dmg); events.push(`${card.dmg} damage to the enemy hero.`); }
+    if (card.dmg) { const r = damageHero(state, other(who), card.dmg); if (who === "player") state.stats.damage += r.dealt; events.push(`${card.dmg} damage to the enemy hero.`); }
     if (card.shield) { side.shield += card.shield; events.push(`+${card.shield} shield.`); }
     if (card.buff) {
       for (const s of side.board) { s.atk += card.buff; s.hp += card.buff; s.maxHp += card.buff; }
@@ -141,11 +179,13 @@ export function playCard(state, who, handIndex) {
   for (const el of state.playedThisTurn) counts[el] = (counts[el] || 0) + 1;
   if (!state.resonanceUsed && counts[card.element] === 2) {
     state.resonanceUsed = true;
+    if (who === "player") state.stats.resonance += 1;
     for (const s of side.board) { s.atk += 1; s.hp += 1; s.maxHp += 1; }
     events.push(`RESONANCE — ${card.element} spirits kindle: board +1/+1.`);
   }
   if (!state.harmonyUsed && Object.keys(counts).length === 3) {
     state.harmonyUsed = true;
+    if (who === "player") state.stats.harmony += 1;
     drawCards(state, who, 1);
     events.push("HARMONY — three elements in one turn: draw a card.");
   }
@@ -165,7 +205,8 @@ export function heroPower(state, who, mode) {
   state.heroPowerUsed[who] = true;
   const events = [];
   if (mode === "zap") {
-    damageHero(state, other(who), 1);
+    const r = damageHero(state, other(who), 1);
+    if (who === "player") state.stats.damage += r.dealt;
     events.push("Lantern zap — 1 damage to the enemy hero.");
   } else {
     side.shield += 3;
@@ -216,9 +257,11 @@ export function strike(state, who, attackerUid, target) {
   if (!isLegal) return { ok: false, why: "A Guard spirit must be struck first.", events: [] };
 
   attacker.ready = false;
+  if (who === "player") state.stats.strikes += 1;
   const events = [];
   if (target.type === "hero") {
     const { dealt } = damageHero(state, foeWho, attacker.atk);
+    if (who === "player") state.stats.damage += dealt;
     events.push(`${attacker.name} strikes the hero for ${attacker.atk}.`);
     if (dealt === 0) events.push("The shield drank it all.");
   } else {

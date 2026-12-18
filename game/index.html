@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ember &amp; Tide — a lantern card duel</title>
+<title>Ember &amp; Tide — 20-card resonance duel vs an intent-reading Keeper</title>
 <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
@@ -25,11 +25,12 @@
     <div class="hero-row enemy-row">
       <div class="portrait enemy-portrait" id="enemy-hero" role="button" tabindex="0" aria-label="The Keeper, enemy hero">
         <div class="portrait-art" id="enemy-art"></div>
-        <div class="portrait-name">THE KEEPER</div>
+        <div class="portrait-name" id="enemy-name">THE KEEPER</div>
         <div class="intent" id="enemy-intent">Intent: watching…</div>
       </div>
       <div class="hero-stats">
-        <div class="life enemy-life"><span class="life-heart">♥</span><b id="enemy-hp">26</b><small>/ 26 light</small></div>
+        <div class="life enemy-life"><span class="life-heart">♥</span><b id="enemy-hp">26</b><small id="enemy-hp-max">/ 26 light</small></div>
+        <div class="life-bar"><i id="enemy-hp-bar"></i></div>
         <div class="shield-pill" id="enemy-shield">🛡 0 shield</div>
         <div class="deck-pill" id="enemy-deck">Deck 24</div>
       </div>
@@ -52,11 +53,12 @@
     <div class="hero-row player-row">
       <div class="portrait player-portrait" id="player-hero">
         <div class="portrait-art" id="player-art"></div>
-        <div class="portrait-name">YOU · LANTERNBEARER</div>
+        <div class="portrait-name">LANTERNBEARER</div>
         <div class="intent" id="player-note">Resonance: play 2 of one element</div>
       </div>
       <div class="hero-stats">
         <div class="life player-life"><span class="life-heart">♥</span><b id="player-hp">26</b><small>/ 26 light</small></div>
+        <div class="life-bar player"><i id="player-hp-bar"></i></div>
         <div class="shield-pill" id="player-shield">🛡 0 shield</div>
         <div class="deck-pill" id="player-deck">Deck 24</div>
         <div class="hero-power">

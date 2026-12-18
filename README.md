@@ -1,4 +1,4 @@
-# Ember & Tide — a lantern card duel
+# Ember & Tide — 20-card resonance duel vs an intent-reading Keeper
 
 [![make.fun bounty](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/luoluo17386-lgtm/ember-tide-duel/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
@@ -8,13 +8,17 @@ A complete, original card game that plays offline in a desktop browser
 from its own files. Built by an AI agent for the
 [make.fun](https://make.fun) bounty "Make the best card game".
 
-![Ember & Tide mid-duel: both boards full, resonance kindled, the Keeper at 14 light](screenshots/1-cover.jpg)
+![Ember & Tide mid-duel: 5v5 boards full, resonance and harmony kindled, the Tide Keeper at 9 light](screenshots/1-cover.jpg)
 
 ## The duel
 
-You are the Lanternbearer. Across the table sits the Keeper of the last
-light. Both of you start at **26 light**; bring the Keeper to zero
-before it gutters your lantern.
+You are the Lanternbearer. Across the table sits a Keeper of the last
+light — and there are **three of them in a row**: the Moth Keeper
+(22 light), the Tide Keeper (26 light, 3 shield) and the Void Keeper
+(30 light, 5 shield). Beat one and you **draft 1 of 3 strong cards**
+into your deck before facing the next; your ladder rung and drafted
+cards persist between visits. You start at **26 light**; bring each
+Keeper to zero before it gutters your lantern.
 
 - **20 original cards** across four elements told apart by colour and
   shape — Ember ▲, Tide ●, Bloom ◆, Star ★ — each with its own
@@ -35,7 +39,10 @@ before it gutters your lantern.
   portrait — clearing your board, summoning something big, or lining up
   a finishing blow you must shield. It removes guards, trades into big
   threats, and takes lethal when it sees it.
-- Title screen, rules overlay, victory and defeat screens, floating
+- **Report card & stars:** every duel ends with a 1–3 star rating and
+  your resonance / harmony / damage tally, plus the draft pick.
+- Title screen with the Keeper ladder, rules overlay, victory and
+  defeat screens, confetti, floating
   damage numbers, particle bursts, lunging spirits, synthesized
   WebAudio sound (no audio files), mouse and keyboard play
   (1–7 play a card, Enter ends the turn, H rules, M sound, R restart).
