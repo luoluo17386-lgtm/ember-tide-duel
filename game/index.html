@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember &amp; Tide — a lantern card duel</title>
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<main id="stage">
+  <header id="topbar">
+    <div class="brand"><span class="brand-flame">◆</span> EMBER <span class="brand-amp">&amp;</span> TIDE</div>
+    <div id="round-pill">Round 1 · First light</div>
+    <div class="top-actions">
+      <button id="btn-sound" type="button" title="Toggle sound (M)">♪ Sound</button>
+      <button id="btn-help" type="button" title="How to play (H)">? Rules</button>
+      <button id="btn-restart" type="button" title="New duel (R)">↻ New duel</button>
+    </div>
+  </header>
+
+  <section id="table" aria-label="Card duel table">
+    <div id="lanterns" aria-hidden="true"></div>
+
+    <div class="hero-row enemy-row">
+      <div class="portrait enemy-portrait" id="enemy-hero" role="button" tabindex="0" aria-label="The Keeper, enemy hero">
+        <div class="portrait-art" id="enemy-art"></div>
+        <div class="portrait-name">THE KEEPER</div>
+        <div class="intent" id="enemy-intent">Intent: watching…</div>
+      </div>
+      <div class="hero-stats">
+        <div class="life enemy-life"><span class="life-heart">♥</span><b id="enemy-hp">26</b><small>/ 26 light</small></div>
+        <div class="shield-pill" id="enemy-shield">🛡 0 shield</div>
+        <div class="deck-pill" id="enemy-deck">Deck 24</div>
+      </div>
+      <div class="hand enemy-hand" id="enemy-hand" aria-label="Enemy hand"></div>
+      <div class="energy enemy-energy" id="enemy-energy" aria-label="Enemy sparks"></div>
+    </div>
+
+    <div class="board enemy-board" id="enemy-board" aria-label="Enemy spirits"></div>
+
+    <div id="midline">
+      <div id="combo-banner" aria-live="polite"></div>
+      <div id="message" aria-live="polite">Your move — play a card, then strike.</div>
+      <div id="turn-controls">
+        <button id="btn-end" type="button">End turn ⏎</button>
+      </div>
+    </div>
+
+    <div class="board player-board" id="player-board" aria-label="Your spirits"></div>
+
+    <div class="hero-row player-row">
+      <div class="portrait player-portrait" id="player-hero">
+        <div class="portrait-art" id="player-art"></div>
+        <div class="portrait-name">YOU · LANTERNBEARER</div>
+        <div class="intent" id="player-note">Resonance: play 2 of one element</div>
+      </div>
+      <div class="hero-stats">
+        <div class="life player-life"><span class="life-heart">♥</span><b id="player-hp">26</b><small>/ 26 light</small></div>
+        <div class="shield-pill" id="player-shield">🛡 0 shield</div>
+        <div class="deck-pill" id="player-deck">Deck 24</div>
+        <div class="hero-power">
+          <button id="btn-zap" type="button" title="Lantern power, once per turn: deal 1 to the Keeper for 2 sparks">🔥 Zap 1 · 2✦</button>
+          <button id="btn-ward" type="button" title="Lantern power, once per turn: gain 3 shield for 2 sparks">🛡 Ward +3 · 2✦</button>
+        </div>
+      </div>
+      <div class="hand player-hand" id="player-hand" aria-label="Your hand"></div>
+      <div class="energy player-energy" id="player-energy" aria-label="Your sparks"></div>
+    </div>
+
+    <div id="fx" aria-hidden="true"></div>
+  </section>
+
+  <footer id="hintbar">
+    <span><b>Click</b> a glowing card to play it</span><span class="dot">·</span>
+    <span><b>Click</b> a ready spirit, then a target</span><span class="dot">·</span>
+    <span><b>1–7</b> play card</span><span class="dot">·</span>
+    <span><b>Enter</b> end turn</span><span class="dot">·</span>
+    <span><b>H</b> rules</span><span class="dot">·</span>
+    <span>Guard spirits must be struck first</span>
+  </footer>
+</main>
+
+<div id="overlay" hidden>
+  <div id="overlay-card"></div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
